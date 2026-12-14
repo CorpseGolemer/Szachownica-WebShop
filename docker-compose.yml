@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:18
+    container_name: szachownica_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: szachownica
+    ports:
+      - "5342:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  server:
+    build: ./server
+    container_name: szachownica_server
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://admin:password@dv:5342/szachownica?schema=public
+    volumes:
+      - ./server/src:/app/src
+    depends_on:
+      - db
+
+  client:
+    build: ./client
+    container_name: szachownica_client
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./client/src:/app/src
+      - ./client/index.html:/app/index.html
+    depends_on:
+      - server
+
+volumes:
+  pgdata:
